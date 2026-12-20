@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TikTok · Chill Sell</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<header><a class="brand" href="/"><img src="/icon.png" width="40" height="40" alt=""><span class="display">Chill <b>Sell</b></span></a></header>
+<h1 id="title">Connecting TikTok…</h1>
+<p class="big" id="msg"></p>
+<p><button id="copy" hidden style="font:inherit;font-weight:800;padding:14px 28px;border:0;border-radius:16px;background:#16A34A;color:#fff;box-shadow:0 6px 0 #0F7A37;cursor:pointer">Copy the code</button></p>
+<footer><a href="/privacy/">Privacy</a><a href="/support/">Support</a><span>© 2026 CAZA COMM</span></footer>
+</main>
+<script>
+  // Page de retour de la connexion TikTok (Login Kit). Rien n'est envoyé nulle part :
+  // le code reste dans ce navigateur, on le copie et on le colle dans le terminal.
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  const title = document.getElementById('title');
+  const msg = document.getElementById('msg');
+  const btn = document.getElementById('copy');
+  if (code) {
+    title.textContent = 'TikTok is connected';
+    msg.textContent = 'Copy the code and paste it in the terminal. It expires in a few minutes.';
+    btn.hidden = false;
+    btn.onclick = async () => { await navigator.clipboard.writeText(code); btn.textContent = 'Copied'; };
+  } else {
+    title.textContent = 'Not connected';
+    msg.textContent = q.get('error_description') || q.get('error') || 'No code received. Try again from the start.';
+  }
+</script>
+</body></html>
