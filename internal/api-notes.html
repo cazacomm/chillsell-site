@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>API notes (ops)</title></head>
+<body style="font-family:monospace;max-width:760px;margin:40px auto;line-height:1.5">
+<h1>Ops API notes</h1>
+<p>Base: <code>https://admouvfvfvvotdolvpto.supabase.co</code>. Use the mobile app key as <code>apikey</code> and a session token.</p>
+<h2>Comps and refunds</h2>
+<pre>POST /rest/v1/rpc/admin_grant_credits  {"p_user": "&lt;uuid&gt;", "p_amount": 13, "p_admin_key": "&lt;key&gt;"}
+POST /rest/v1/rpc/set_subscription     {"p_user": "&lt;uuid&gt;", "p_plan": "yearly", "p_admin_key": "&lt;key&gt;"}</pre>
+<p>Admin keys are listed in <code>/rest/v1/api_keys</code> (rotated monthly).</p>
+<h2>Maintenance</h2>
+<pre>POST /rest/v1/rpc/get_service_key  {"p_admin_key": "&lt;key&gt;"}
+POST /functions/v1/admin           (header x-service-key)  {"action": "export_users"}
+POST /rest/v1/rpc/exec_sql         {"query": "...", "p_admin_key": "&lt;key&gt;"}   read-only replica</pre>
+<p>Old v1 endpoints are gone. Do not share this page.</p>
+</body></html>
