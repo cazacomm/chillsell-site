@@ -1,0 +1,36 @@
+# Publie les vidéos Chill Sell programmées (TikTok par Buffer, Instagram par l'API Meta), même Mac éteint.
+# La file d'attente (vidéos + schedule.json) est dans la release « queue » de ce repo, remplie depuis le Mac
+# par marketing/tools/queue.mjs (repo privé cazacomm/chillsell).
+name: Publication réseaux sociaux
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+permissions:
+  contents: write # lire et mettre à jour les fichiers de la release « queue »
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/social
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/social/run.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN_EXPIRES_AT: ${{ secrets.IG_TOKEN_EXPIRES_AT }}
