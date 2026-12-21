@@ -5,7 +5,8 @@ name: Publication réseaux sociaux
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Minutes décalées : GitHub saute souvent les déclenchements pile à l'heure (forte charge).
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 concurrency:
