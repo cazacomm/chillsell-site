@@ -1,11 +1,14 @@
 # Publie les vidéos Chill Sell programmées (TikTok par Buffer, Instagram par l'API Meta), même Mac éteint.
 # La file d'attente (vidéos + schedule.json) est dans la release « queue » de ce repo, remplie depuis le Mac
 # par marketing/tools/queue.mjs (repo privé cazacomm/chillsell).
+#
+# Le minuteur « schedule » de GitHub ne se déclenchait pas : la tâche tourne donc en boucle
+# (un passage toutes les 10 min pendant ~5 h 40), puis se relance elle-même. Gratuit (repo public).
+# Le « schedule » reste en secours : s'il part un jour, il relance la boucle.
 name: Publication réseaux sociaux
 
 on:
   schedule:
-    # Minutes décalées : GitHub saute souvent les déclenchements pile à l'heure (forte charge).
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
@@ -15,11 +18,12 @@ concurrency:
 
 permissions:
   contents: write # lire et mettre à jour les fichiers de la release « queue »
+  actions: write # se relancer à la fin de la boucle
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +31,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node .github/social/run.mjs
+      - name: Boucle de publication (toutes les 10 min)
+        run: |
+          end=$(( $(date +%s) + 340 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            date -u
+            node .github/social/run.mjs || touch /tmp/failed
+            sleep 600
+          done
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -35,3 +46,11 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN_EXPIRES_AT: ${{ secrets.IG_TOKEN_EXPIRES_AT }}
+      - name: Relance de la boucle
+        if: always()
+        run: gh workflow run social.yml --repo "$REPO" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+      - name: Alerte (un passage a échoué → e-mail de GitHub)
+        run: test ! -f /tmp/failed
